@@ -12,7 +12,7 @@ Part of a Data Center Technician portfolio — Layer-1-to-OS diagnostics that ph
 
 ---
 
-## 🎯 What this demonstrates
+##  What this demonstrates
 
 | Area | Skill shown |
 |---|---|
@@ -21,7 +21,7 @@ Part of a Data Center Technician portfolio — Layer-1-to-OS diagnostics that ph
 | **Optical / Layer 1** | Decode DOM (Digital Optical Monitoring) Rx power vs SFF-8472 alarm thresholds |
 | **Automation** | Collapse three manual checks into one monitorable health signal |
 
-## 🧭 How it works
+##  How it works
 
 ```mermaid
 flowchart LR
@@ -35,7 +35,7 @@ flowchart LR
     E -->|no| G[exit 1 · ATTENTION NEEDED]
 ```
 
-## 🚀 Usage
+##  Usage
 
 ```bash
 sudo ./health_check.sh [disk] [dom_file]
@@ -69,15 +69,9 @@ Full walkthrough with expected output → [`PROJECT1_RUNBOOK.md`](PROJECT1_RUNBO
 | < −9 or > −1 | Warning |
 | ≤ −18 (LOS) or ≥ +1 | Alarm |
 
-## 🗂️ Repo layout
 
-```
-health_check.sh       # the health tool
-mock_dom.txt          # sample SFF-8472 DOM data (stands in for a physical SFP)
-PROJECT1_RUNBOOK.md   # full build + incident walkthrough
-```
 
-## 💡 Key takeaways
+##  Key takeaways
 
 - A RAID1 array survives a disk failure **degraded** — but has no redundancy until rebuilt, so detection speed matters.
 - Optical faults live at **Layer 1**: light levels and endface cleanliness are checked before touching software.
@@ -85,4 +79,4 @@ PROJECT1_RUNBOOK.md   # full build + incident walkthrough
 
 ---
 
-<sub>Author: Salim Aden · CCNA 200-301 · Network & Linux Infrastructure — Columbus, OH</sub>
+<sub>Author: Salim Aden ·
