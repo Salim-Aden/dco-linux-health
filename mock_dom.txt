@@ -1,0 +1,8 @@
+Identifier                                : 0x03 (SFP)
+Transceiver type                          : 10G Ethernet: 10G Base-SR
+Laser wavelength                          : 850nm
+	Module temperature                        : 38.50 degrees C
+	Module voltage                            : 3.3000 V
+	Laser bias current                        : 6.500 mA
+	Laser output power                        : 0.5500 mW / -2.60 dBm
+	Rcvr signal avg optical power(Channel 1)  : 0.5012 mW / -3.00 dBm

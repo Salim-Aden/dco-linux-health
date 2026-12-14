@@ -1,0 +1,10 @@
+# scratch / local
+*.bak
+*.tmp
+*~
+# never commit secrets
+.env
+*.env
+*.key
+*.pem
+*_rsa
