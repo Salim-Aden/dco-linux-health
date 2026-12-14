@@ -1,7 +1,6 @@
 # Project 1 — Linux Server Health Script (RAID + SMART + Optical)
 
 **Goal:** one script that reports a server's disk-array, disk, and optical health as pass/fail — and prove I can diagnose each part when it breaks.
-**Covers:** Google (Linux CLI) · Microsoft (optical L1) · Amazon (RAID) · L4 "Invent & Simplify" (automation).
 **Repo files:** `health_check.sh`, `mock_dom.txt`, this runbook.
 
 ---
@@ -41,20 +40,20 @@ sudo ./health_check.sh /dev/sda mock_dom.txt     # -> RESULT: ALL HEALTHY
 
 ---
 
-## BUG #1 — Degraded RAID (STORY 1)
+## BUG #1 — Degraded RAID 
 
 ### Inject
 ```bash
 sudo mdadm /dev/md0 --fail /dev/loop27
 ```
-### Symptom (answer key)
+### Symptom 
 ```
 md0 : active raid1 loop29[1] loop27[0](F)
       523264 blocks super 1.2 [2/1] [_U]          <-- one U gone
 State : clean, degraded   Active Devices : 1   Failed Devices : 1
    0  7  27  -  faulty   /dev/loop27              <-- the bad member
 ```
-### Diagnose (what I say out loud)
+### Diagnose 
 "`[_U]` = mirror lost a member. `--detail` shows `/dev/loop27` **faulty**, array **degraded** but still serving data off `/dev/loop29`. No redundancy until I rebuild."
 ### Fix + verify
 ```bash
@@ -64,13 +63,13 @@ cat /proc/mdstat                             # recovery = NN% (rebuilding)
 # wait for: [2/2] [UU]  and  State: clean, Failed Devices: 0
 ```
 
-## BUG #2 — Optic below Rx alarm (STORY 2)
+## BUG #2 — Optic below Rx alarm 
 
 ### Inject (edit the DOM mock to a dead light level)
 ```bash
 sed -i 's/-3.00 dBm/-20.00 dBm/' mock_dom.txt
 ```
-### Symptom (answer key)
+### Symptom 
 ```
 [3] Optical (Rx power)
   FAIL mock_dom.txt (mock) -> Rx -20.00 dBm (ALARM / possible LOS)
@@ -86,40 +85,3 @@ sudo ./health_check.sh /dev/sda mock_dom.txt    # -> ALL HEALTHY
 
 ---
 
-## STAR stories (fill Action/Result in YOUR words, <2 min each)
-
-**Story 1 — Degraded RAID (Ownership / Dive Deep)**
-- S: Health check flagged `md0` degraded — a mirror member went faulty.
-- T: Restore redundancy without data loss.
-- A: Confirmed with `/proc/mdstat` (`[_U]`) and `mdadm --detail` (loop27 faulty); hot-removed it, added a replacement, watched the rebuild to `[UU]`.
-- R: Array back to clean/redundant, zero downtime; scripted the check so it's caught automatically next time.
-
-**Story 2 — Dead optic / Rx alarm (Insist on Highest Standards)**
-- S: Script flagged NIC Rx power at -20 dBm — below the LOS floor.
-- T: Decide if it's config or Layer 1, and restore the link.
-- A: Read DOM via `ethtool -m`, saw Rx past the alarm threshold; followed inspect→clean→inspect, reseated, then swapped the transceiver.
-- R: Rx back in the -2..-9 normal range, link clean; added the threshold check to the script.
-
----
-
-## Anki cards (make in YOUR words)
-- `/proc/mdstat`: `[UU]` vs `[U_]` meaning
-- Initial resync vs post-failure rebuild — difference
-- `mdadm --detail` fields: State, Active/Failed Devices
-- `mdadm --fail` / `--remove` / `--add` sequence
-- SMART: `smartctl -H`; attributes Reallocated_Sector_Ct, Current_Pending_Sector, Temperature
-- Optical: 5 DOM params; Rx normal -2..-9 dBm, LOS < -18; `ethtool -m`, `ethtool -S` (drops)
-- Fiber L1 order: inspect → clean → inspect → reseat → swap
-- RAID levels: 0/1/5/6/10 one-liners
-
-## Feynman self-check (say out loud; stuck = reread)
-1. Walk the full degraded-RAID fix from symptom to `[UU]`.
-2. Rx is -20 dBm — config or hardware? How do you know, and what's your order of action?
-3. Why does RAID1 keep serving data while degraded?
-
-## Teardown (when done)
-```bash
-sudo mdadm --stop /dev/md0
-sudo losetup -D
-rm -f ~/dco-p1-lab/disk1.img ~/dco-p1-lab/disk2.img
-```
